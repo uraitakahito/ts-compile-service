@@ -64,7 +64,7 @@ runtime の衝突になるのと同じです。[Zod を読む](#zod-を読む) c
 ```json
 {
   "typescript": "6.0.3",
-  "hostTypes": "v0.13.0",
+  "hostTypes": "v0.14.4",
   "cached": false,
   "scripts": ["…"],
   "declarations": [
@@ -152,7 +152,7 @@ capture script は、新しい hash で emit されるのではなく断られ�
 ## `GET /healthz`
 
 ```json
-{ "ok": true, "typescript": "6.0.3", "hostTypes": "v0.13.0" }
+{ "ok": true, "typescript": "6.0.3", "hostTypes": "v0.14.4" }
 ```
 
 `hostTypes` は、サービスが compile の相手にする `types/host.d.ts` が capture-scripts のどの tag の物か
