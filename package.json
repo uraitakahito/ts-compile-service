@@ -18,7 +18,7 @@
     "check の並びは CI (ci.yaml) と同じにすること。",
     "docs-site/ は npm の別 project (package-lock.json)。site:check (build ＋ scripts/check-doc-refs.mjs) は site.yaml が PR で走らせ、docs.yaml が v* の tag の push で Pages に出す。audit は両方の lockfile を見る (docs-site は npm audit に除外が無いので scripts/npm-audit.mjs を通す)。"
   ],
-  "version": "0.6.4",
+  "version": "0.6.5",
   "private": true,
   "description": "TypeScript を型検査して JavaScript にする常駐サービス。interface は Smithy (model/main.smithy)",
   "type": "module",
