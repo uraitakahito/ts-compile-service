@@ -5,7 +5,6 @@
   // 入れない物: audit（通信に依る）・host-types:check（毎回 raw.githubusercontent.com を引く）・ci.yaml の image（docker）・release-version（PR の題を見る）。
   // smithy:check は、worktree で初めて流す時だけ Smithy CLI（約 90 MB）を GitHub から .smithy-cli/ に落とす（2 回目からは落とさない）。
   // 要る用意（worktree を作ったら、roster push の前に）: 根で pnpm install と、npm ci --prefix docs-site（docs-site は npm の project）。無いと、コードに依らず確かめが落ちる。
-  // roster push は origin/main のこの欄を読むので、変えた一覧は merge の後から効く。
   "push": {
     "checks": [
       {
