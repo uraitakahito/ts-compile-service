@@ -9,7 +9,7 @@ name: site
 # api.md の表と generated/openapi.json の一致) も見る。
 #
 # 読むだけの CHECK。deploy せず secret も触らず、permissions は contents:read だけ。
-# docs.yaml (Pages に出す。だから main だけ) と違い、pull_request で走らせても fork が
+# docs.yaml (Pages に出す。だから v* の tag の push だけ) と違い、pull_request で走らせても fork が
 # 公開物を変えることはできない。
 
 on:

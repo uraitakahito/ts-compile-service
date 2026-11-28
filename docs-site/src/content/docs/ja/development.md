@@ -44,7 +44,7 @@ model で required の member も、生成される型では `T | undefined` で
 
 ## 受け皿の型
 
-スクリプトは、BrowserHive がページに注入する object `__bh` に向けて compile されます。その型は
+Capture scripts は、BrowserHive がページに注入する object `__bh` に向けて compile されます。その型は
 capture-scripts の `types/host.d.ts` の**写し**で、どの tag から写したかを `capture-scripts.pin` が
 持ちます。CI の `host-types:check` はその tag の file を GitHub から取り、写しが 1 バイトでも違えば
 落とします。
@@ -56,16 +56,16 @@ capture-scripts の `types/host.d.ts` の**写し**で、どの tag から写し
 2. `pnpm test`。型が変わったなら、`test/fixtures/` の TS と `test/compile.test.ts` の期待（固定した
    sha256・診断の並び）を新しい型に合わせ、新しい型を使う fixture と試験を足す。古い写しで赤くなる
    試験にすると、写しがどの版かも試験が言う。
-3. スクリプトが受け皿を呼ぶ形が変わったなら、`.github/workflows/ci.yaml` の image の job が送る
-   スクリプトも直す。
+3. Capture scripts が受け皿を呼ぶ形が変わったなら、`.github/workflows/ci.yaml` の image の job が送る
+   capture script も直す。
 4. docs の例を、出す版にそろえる。`hostTypes` の値（[API](/api/) と[クイックスタート](/quickstart/)）、
    image の tag（クイックスタートの `container run` と compose の例。これから打つ tag）、受け皿を
    呼ぶ例（クイックスタートの `src=`）。
 
 ## Zod と esbuild
 
-スクリプトの `import` を `src/zod-bundle.ts` が束ねます（形は [API](/api/#zod-を読む)）。どちらも runtime の依存で、
-版を固定しています。上げると Zod を読むスクリプトの JavaScript が変わるので、手順があります。
+Capture scripts の `import` を `src/zod-bundle.ts` が束ねます（形は [API](/api/#zod-を読む)）。どちらも runtime の依存で、
+版を固定しています。上げると Zod を読む capture scripts の JavaScript が変わるので、手順があります。
 
 1. Zod は capture-scripts を先に上げて tag を打ち、`capture-scripts.pin` をその tag にする。
    `host-types:check` が向こうの dev の依存と版を照らす
@@ -107,8 +107,8 @@ container run --rm -p 127.0.0.1:8080:8080 ts-compile-service:dev
 `node_modules`・`dist`・受け皿の型の写し・pin を持つ `node:alpine` の runtime。Smithy CLI も JVM も
 どの段にも入りません。
 
-CI は pull request ごとに image を建てて起こし、型エラーのあるスクリプトを送ります。期待するのは
-`TS2322` を含み `TS7017` を含まない 422。`TS7017` は受け皿の型の写しが無いときに出る物です。Zod を読むスクリプトも
+CI は pull request ごとに image を建てて起こし、型エラーのある capture script を送ります。期待するのは
+`TS2322` を含み `TS7017` を含まない 422。`TS7017` は受け皿の型の写しが無いときに出る物です。Zod を読む capture scripts も
 送り、200 を見ます。zod か esbuild が `--prod` の依存から落ちていれば、ここで落ちます。
 
 tag `vX.Y.Z` を push すると `.github/workflows/release.yaml` が走り、ARM の runner で `linux/arm64` を

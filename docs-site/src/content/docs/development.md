@@ -49,7 +49,7 @@ the top.
 
 ## The host types
 
-Scripts are compiled against `__bh`, the object BrowserHive injects into the page. Its type is a
+Capture scripts are compiled against `__bh`, the object BrowserHive injects into the page. Its type is a
 **copy** of capture-scripts' `types/host.d.ts`, and `capture-scripts.pin` names the tag the copy
 came from. CI's `host-types:check` fetches that tag's file from GitHub and fails if the copy
 differs by a byte.
@@ -64,7 +64,7 @@ the other repository.
    expectations in `test/compile.test.ts` (the pinned sha256, the exact list of diagnostics) up to
    the new types, and add a fixture and a test that use them. Make the test one that goes red on the
    old copy, so that it also says which version the copy is.
-3. If the way scripts call the host changed, also fix the script that the image job in
+3. If the way capture scripts call the host changed, also fix the capture script that the image job in
    `.github/workflows/ci.yaml` sends.
 4. Bring the examples in the docs to the version you are releasing: the `hostTypes` value (on
    [API](/api/) and [Quickstart](/quickstart/)), the image tag (the `container run` and compose
@@ -73,8 +73,8 @@ the other repository.
 
 ## Zod and esbuild
 
-`src/zod-bundle.ts` bundles a script's `import` ([API](/api/#reading-zod) has the shape). Both are
-runtime dependencies at pinned versions. Moving either changes the JavaScript of the scripts that
+`src/zod-bundle.ts` bundles a capture script's `import` ([API](/api/#reading-zod) has the shape). Both are
+runtime dependencies at pinned versions. Moving either changes the JavaScript of the capture scripts that
 read Zod, so there are steps:
 
 1. Move Zod in capture-scripts first, tag it, and point `capture-scripts.pin` at that tag.
@@ -90,7 +90,7 @@ from `@esbuild/<platform>` at run time.
 ## Tests
 
 `pnpm test` runs vitest. `test/compile.test.ts` exercises the compiler wrapper on fixtures (a
-good script, one with a type error, one with an `enum`). `test/server.test.ts` starts the
+good capture script, one with a type error, one with an `enum`). `test/server.test.ts` starts the
 generated server on port 0 and speaks HTTP to it, with the compiler replaced by a counting stub
 so it can assert that constraint violations never reach it. `test/service.test.ts` calls the
 operation directly with a cache of its own, to pin down what a cache hit answers: the JavaScript
@@ -119,9 +119,9 @@ Three stages: production dependencies (hoisted, since the runtime has no pnpm st
 that runs `tsc`, and a `node:alpine` runtime with `node_modules`, `dist`, the host-type copy and
 the pin. Neither the Smithy CLI nor a JVM is in any stage.
 
-CI builds the image on every pull request, starts it, and sends it a script with a type error,
+CI builds the image on every pull request, starts it, and sends it a capture script with a type error,
 expecting a 422 that mentions `TS2322` and not `TS7017`, which is what a missing host-type copy
-would produce. It also sends a script that reads Zod and expects a 200, which fails if zod or esbuild
+would produce. It also sends a capture script that reads Zod and expects a 200, which fails if zod or esbuild
 fell out of the `--prod` dependencies.
 
 Pushing a tag `vX.Y.Z` runs `.github/workflows/release.yaml`, which builds `linux/arm64` on an

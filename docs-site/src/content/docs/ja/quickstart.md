@@ -23,7 +23,7 @@ Docker なら `container` を `docker` に読み替えるだけで、引数は�
 ## 1 本変換する
 
 `POST /compile` は capture-ledger が持つ形そのもの、つまり id・version・phase・TypeScript の
-source・その source の sha256 を受け取ります。hash は飾りではなく、source と合わないスクリプトは
+source・その source の sha256 を受け取ります。hash は飾りではなく、source と合わない capture scripts は
 断られます（[API](/api/) を参照）。
 
 ```sh
@@ -69,7 +69,7 @@ src='const n: number = "x"; globalThis.__bh.report({ n });'
 ```
 
 同じように送ると **422** で、診断だけが返り、JavaScript は 1 本も返りません。同じ request の中の、
-通っていた他のスクリプトの分も返りません。
+通っていた他の capture scripts の分も返りません。
 
 ```json
 {
@@ -88,7 +88,7 @@ src='const n: number = "x"; globalThis.__bh.report({ n });'
 ```
 
 capture-scheduler の flow はこれを、診断を理由にしたクロールの段の失敗にします。それがこのサービスの
-要点で、壊れたスクリプトはページに届きません。
+要点で、壊れた capture scripts はページに届きません。
 
 ## 設定
 

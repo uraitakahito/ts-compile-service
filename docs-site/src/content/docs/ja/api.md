@@ -9,10 +9,10 @@ OpenAPI（`generated/openapi.json`）が機械向けの形です。下のエン�
 
 ## エンドポイント
 
-| エンドポイント  | status                | すること                                                              |
-| --------------- | --------------------- | --------------------------------------------------------------------- |
-| `POST /compile` | 200 · 400 · 409 · 422 | その段のスクリプトを 1 つの program として型検査し、JavaScript を返す |
-| `GET /healthz`  | 200 · 400             | 起きているか。どの compiler と受け皿の型で                            |
+| エンドポイント  | status                | すること                                                                     |
+| --------------- | --------------------- | ---------------------------------------------------------------------------- |
+| `POST /compile` | 200 · 400 · 409 · 422 | その段の capture scripts を 1 つの program として型検査し、JavaScript を返す |
+| `GET /healthz`  | 200 · 400             | 起きているか。どの compiler と受け皿の型で                                   |
 
 エラーはどれも、種類を `x-amzn-errortype` の response header（`ValidationException`・
 `SourceHashMismatch`・`CompileFailed`）と JSON の本文の両方で伝えます。`/healthz` に `400` が
@@ -39,20 +39,20 @@ OpenAPI（`generated/openapi.json`）が機械向けの形です。下のエン�
 }
 ```
 
-| 欄              | 制約                                | 備考                                                                                             |
-| --------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `variableNames` | `^[a-z][a-z0-9_]*$` の列・32 個まで | このクロールに渡された変数の名前。値は送らない。必須の宣言と照らし、足りなければ 422（`BH0001`） |
-| `scripts`       | 0〜100 本                           | その段のスクリプトを丸ごと、1 つの request で。空も通る: 何も変換せず、`scripts` は空で返る      |
-| `id`            | `^[a-z][a-z0-9-]*$`、1〜64 文字     | program の中の file 名になる（`/src/<id>.ts`）                                                   |
-| `version`       | 整数                                | 触らずに返す                                                                                     |
-| `phase`         | `preload` か `behavior`             | 触らずに返す                                                                                     |
-| `source`        | 文字列                              | TypeScript                                                                                       |
-| `sha256`        | `^[0-9a-f]{64}$`                    | `source` の UTF-8 のバイト列の sha256。capture-ledger が打った物                                 |
-| `options`       | 任意の JSON document。省略可        | 触らずに返す                                                                                     |
+| 欄              | 制約                                | 備考                                                                                               |
+| --------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `variableNames` | `^[a-z][a-z0-9_]*$` の列・32 個まで | このクロールに渡された変数の名前。値は送らない。必須の宣言と照らし、足りなければ 422（`BH0001`）   |
+| `scripts`       | 0〜100 本                           | その段の capture scripts を丸ごと、1 つの request で。空も通る: 何も変換せず、`scripts` は空で返る |
+| `id`            | `^[a-z][a-z0-9-]*$`、1〜64 文字     | program の中の file 名になる（`/src/<id>.ts`）                                                     |
+| `version`       | 整数                                | 触らずに返す                                                                                       |
+| `phase`         | `preload` か `behavior`             | 触らずに返す                                                                                       |
+| `source`        | 文字列                              | TypeScript                                                                                         |
+| `sha256`        | `^[0-9a-f]{64}$`                    | `source` の UTF-8 のバイト列の sha256。capture-ledger が打った物                                   |
+| `options`       | 任意の JSON document。省略可        | 触らずに返す                                                                                       |
 
-スクリプトは全部を**1 つの program**として compile します。ページの中では global を共有する（どれも
+Capture scripts は全部を**1 つの program**として compile します。ページの中では global を共有する（どれも
 module ではない）ので、2 本が同じ top-level の名前を宣言すればここで型エラーになります。向こうで
-runtime の衝突になるのと同じです。[Zod を読む](#zod-を読む)スクリプトだけは例外で、compiler には module に、
+runtime の衝突になるのと同じです。[Zod を読む](#zod-を読む) capture scripts だけは例外で、compiler には module に、
 ページでは block の中に見えるので、ぶつかりません。
 
 ### 200
@@ -90,9 +90,9 @@ capture-scripts の tag。`/healthz` が名乗るのと同じ値）で、報告�
 済む。`cached` は、同じ source の hash の並びを最近 compile していて、JavaScript が memory から出たとき `true`。
 使い回すのは JavaScript だけで、同じ source を別の名前・別の `phase`・別の `options` で送れば、それが返る。
 
-`declarations` はスクリプトごとの変数の宣言で、並びは `scripts` と同じ（[変数を宣言する](#変数を宣言する)）。
+`declarations` は capture scripts ごとの変数の宣言で、並びは `scripts` と同じ（[変数を宣言する](#変数を宣言する)）。
 
-スクリプトが空でも同じ形で答え、`scripts` は `[]`。何も変換しないが `typescript` と `hostTypes` は付くので、
+Capture scripts が空でも同じ形で答え、`scripts` は `[]`。何も変換しないが `typescript` と `hostTypes` は付くので、
 何も走らせない段でも「何で変換するはずだったか」を報告に載せられる。
 
 ### 400 ValidationException
@@ -112,7 +112,7 @@ request が model の制約を破った: 大文字の入った id、hex 64 文�
 ### 409 SourceHashMismatch
 
 `sha256` が `source` と合わない。サービスは保証できない物を変換しません。capture-ledger とここの間で変わった
-スクリプトは、新しい hash で emit されるのではなく断られます。TCP が守っているのになぜ照合するのかは
+capture script は、新しい hash で emit されるのではなく断られます。TCP が守っているのになぜ照合するのかは
 [なぜ照合するのか](/#なぜ照合するのか) を参照。
 
 ```json
@@ -121,7 +121,7 @@ request が model の制約を破った: 大文字の入った id、hex 64 文�
 
 ### 422 CompileFailed
 
-1 本でも型か決まりが通らなかった。**どのスクリプトの JavaScript も返しません。** 通っていた物も含めて。途中まで
+1 本でも型か決まりが通らなかった。**どの capture scripts の JavaScript も返しません。** 通っていた物も含めて。途中まで
 変換された並びは、受け取る側から見ると完全な物と区別が付かないからです。
 
 ```json
@@ -140,14 +140,14 @@ request が model の制約を破った: 大文字の入った id、hex 64 文�
 
 `code` は TypeScript の誤りが `TS` で始まり、この service の決まりが `BH` で始まります。
 
-| `code`   | 意味                                                                                                                             |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `BH0001` | 必須の変数が `variableNames` に無い。誤りは宣言のその行を指す                                                                    |
-| `BH0002` | `defineParams` の宣言を読めない（[書ける形](#変数を宣言する)を外れた）。`declarations` の `unreadable` が `true` になる          |
-| `BH0003` | zod の読み方が[受ける 2 形](#zod-を読む)でない。先頭の文でない。`import("zod")`。`// @ts-nocheck` でも効く                       |
-| `BH0004` | `phase` が `preload` のスクリプトに `import` か `defineParams` がある。全部のフレームで遷移のたびに走り、受け皿も無い            |
-| `BH0005` | `__bh.vars` を直に読んでいる。`// @ts-nocheck` でも効く                                                                          |
-| `BH0006` | classic script として読めない。`export` と、`import` のあるスクリプトの top-level の `await`。ページでは構文エラーで何も走らない |
+| `code`   | 意味                                                                                                                                   |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `BH0001` | 必須の変数が `variableNames` に無い。誤りは宣言のその行を指す                                                                          |
+| `BH0002` | `defineParams` の宣言を読めない（[書ける形](#変数を宣言する)を外れた）。`declarations` の `unreadable` が `true` になる                |
+| `BH0003` | zod の読み方が[受ける 2 形](#zod-を読む)でない。先頭の文でない。`import("zod")`。`// @ts-nocheck` でも効く                             |
+| `BH0004` | `phase` が `preload` の capture script に `import` か `defineParams` がある。全部のフレームで遷移のたびに走り、受け皿も無い            |
+| `BH0005` | `__bh.vars` を直に読んでいる。`// @ts-nocheck` でも効く                                                                                |
+| `BH0006` | classic script として読めない。`export` と、`import` のある capture script の top-level の `await`。ページでは構文エラーで何も走らない |
 
 ## `GET /healthz`
 
@@ -156,11 +156,11 @@ request が model の制約を破った: 大文字の入った id、hex 64 文�
 ```
 
 `hostTypes` は、サービスが compile の相手にする `types/host.d.ts` が capture-scripts のどの tag の物か
-（`capture-scripts.pin` の中身）。その tag の capture-scripts 自身の CI で型が通るスクリプトは、ここでも通ります。
+（`capture-scripts.pin` の中身）。その tag の capture-scripts 自身の CI で型が通る capture scripts は、ここでも通ります。
 
 ## Zod を読む
 
-スクリプトの先頭の文に、次のどちらかを書けます。受けるのはこの 2 形だけです。ほかの package と `zod/locales` は
+Capture script の先頭の文に、次のどちらかを書けます。受けるのはこの 2 形だけです。ほかの package と `zod/locales` は
 `TS2307` になります。
 
 ```ts
@@ -178,7 +178,7 @@ import * as z from "zod/mini";
   const { z } = (() => {
     /* 使う名前だけを束ねた Zod */
   })();
-  // スクリプトの本体
+  // Capture script の本体
 }
 ```
 
@@ -186,15 +186,15 @@ import * as z from "zod/mini";
   `z[key]` のように名前を読めない使い方があれば全部を束ねます（385 KB）
 - **`jitless` で束ねます。** 立てないと Zod は速い検査を `new Function` で作ろうとし、`script-src` が eval を
   禁じるページでは投げるうえ、相手のサイトへ違反の報告が飛びます
-- **block で包みます。** 関数で包むとスクリプトの最後の式が完了値でなくなり、BrowserHive が終わりを待てません
-- **`import` の無いスクリプトは今までと同じバイト列です。** Zod の版か esbuild の版を上げると、Zod を読むスクリプトの
+- **block で包みます。** 関数で包むと capture script の最後の式が完了値でなくなり、BrowserHive が終わりを待てません
+- **`import` の無い capture scripts は今までと同じバイト列です。** Zod の版か esbuild の版を上げると、Zod を読む capture scripts の
   JavaScript は変わります
 
 `import` の前のコメントは JavaScript に残りません。
 
 ## 変数を宣言する
 
-スクリプトはクロールごとの変数を `defineParams` で読みます。
+Capture scripts はクロールごとの変数を `defineParams` で読みます。
 
 ```ts
 const { query } = defineParams(z.object({ query: z.string().min(1).describe("法令名の検索語") }));
@@ -210,13 +210,13 @@ const { query } = defineParams(z.object({ query: z.string().min(1).describe("法
 
 ## compiler の設定
 
-option は capture-scripts の `tsconfig.json` と同じにしてあります。向こうの CI で緑のスクリプトはここでも
+option は capture-scripts の `tsconfig.json` と同じにしてあります。向こうの CI で緑の capture scripts はここでも
 緑でなければならず、逆も同じだからです。
 
 | option               | 値                                                                                                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `target` / `module`  | ES2023 / ESNext                                                                                                                                                                |
-| `moduleResolution`   | Bundler。スクリプトから解決するのは `zod` と `zod/mini` だけ                                                                                                                   |
+| `moduleResolution`   | Bundler。Capture scripts から解決するのは `zod` と `zod/mini` だけ                                                                                                             |
 | `skipLibCheck`       | on: Zod の d.ts を検査しない（3 本で 556 ms が 117 ms に）                                                                                                                     |
 | `lib`                | ES2023 と DOM                                                                                                                                                                  |
 | `strict`             | on                                                                                                                                                                             |
@@ -224,7 +224,7 @@ option は capture-scripts の `tsconfig.json` と同じにしてあります。
 | `removeComments`     | off: コメントは archive まで残る                                                                                                                                               |
 
 emit した JavaScript は `"use strict";` で始まります。compiler が module でない file に必ず付ける物で、
-[Zod を読む](#zod-を読む)スクリプトは組み上げのときに付けます。
+[Zod を読む](#zod-を読む) capture scripts は組み上げのときに付けます。
 
 ## 出どころ
 

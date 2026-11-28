@@ -4,23 +4,23 @@ description: TypeScript を型検査して JavaScript にする、Web Capture �
 ---
 
 ts-compile-service は仕事が 1 つだけの小さな HTTP サービスです。
-[capture-ledger](https://uraitakahito.github.io/capture-ledger/ja/) が持つ TypeScript のスクリプトを型検査し、
+[capture-ledger](https://uraitakahito.github.io/capture-ledger/ja/) が持つ TypeScript の capture scripts を型検査し、
 [BrowserHive](https://github.com/uraitakahito/browserhive) が取り込んだページの中で評価する
 JavaScript を返します。**1 本でも型が通らなければ何も返さず**、頼んできたクロールの段は失敗になります。
 
 ## どこに居るか
 
-スクリプトそのものは [capture-scripts](https://github.com/uraitakahito/capture-scripts) に在り、
+Capture scripts そのものは [capture-scripts](https://github.com/uraitakahito/capture-scripts) に在り、
 型の付いた受け皿 `__bh` に向けて書かれています。触るのは 4 つの repo で、順番はこうです。
 
 1. **capture-ledger** が `.ts` を取り込み、1 本ずつ TypeScript のバイト列の sha256 を打つ。
-2. **capture-scheduler** の Windmill の flow が、クロールの段ごとにスクリプトをここへ送る（`POST /compile`）。
+2. **capture-scheduler** の Windmill の flow が、クロールの段ごとに capture scripts をここへ送る（`POST /compile`）。
 3. **ts-compile-service** が hash を照合し、全部を 1 つの program として型検査し、JavaScript を emit して
    その hash を打つ。
 4. **BrowserHive** が新しい hash 付きの JavaScript を受け取り、照合してから、ページの中で評価する。
 
 hash は鎖になっています。capture-ledger の hash は TypeScript に、サービスの hash は JavaScript に打たれ、
-受け取る側はそれぞれ照合してから動きます。運ぶ途中で変わったスクリプトは、変換されずに断られます（409）。
+受け取る側はそれぞれ照合してから動きます。運ぶ途中で変わった capture scripts は、変換されずに断られます（409）。
 
 ### なぜ照合するのか
 
@@ -34,7 +34,7 @@ hash は鎖になっています。capture-ledger の hash は TypeScript に、
 
 型を剥がすだけでは足りません。注釈を消すだけの transpiler は `const n: number = "x"` を平気で
 ページで走らせ、その誤りは（出るとしても）取り込みの妙な挙動として後から現れます。このサービスは本物の
-TypeScript compiler を `strict` で走らせるので、型の誤りは診断付きの 422 になり、flow は壊れたスクリプトで
+TypeScript compiler を `strict` で走らせるので、型の誤りは診断付きの 422 になり、flow は壊れた capture scripts で
 取り込む代わりに段を落とします。
 
 compiler を独自のコンテナに置くことで、部品の結合も緩くなります。Windmill の worker に `typescript` は

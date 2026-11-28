@@ -226,7 +226,7 @@ export namespace DeclaredParam {
 }
 
 /**
- * 1 本のスクリプトの変数の宣言
+ * 1 本の capture script の変数の宣言
  * @public
  */
 export interface Declaration {
@@ -362,7 +362,7 @@ export namespace Diagnostic {
 }
 
 /**
- * スクリプト 1 本。capture-ledger が送る形そのもの。
+ * Capture script 1 本。capture-ledger が送る形そのもの。
  * @public
  */
 export interface Script {
@@ -552,7 +552,7 @@ export interface CompileOutput {
   cached: boolean | undefined;
 
   /**
-   * スクリプトごとの変数の宣言（defineParams）。入力と同じ並び
+   * Capture script ごとの変数の宣言（defineParams）。入力と同じ並び
    * @public
    */
   declarations: Declaration[] | undefined;
