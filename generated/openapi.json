@@ -8,7 +8,7 @@
     "paths": {
         "/compile": {
             "post": {
-                "description": "capture-ledger が送った TS を、BrowserHive が評価する JS にする。呼ぶのは capture-scheduler の flow の段ごとの\ncompile_scripts と、capture-ledger（クロールを始める前の POST /api/crawls・書きかけの TS を見る\nPOST /api/scripts/check・落ちたクロールの誤りの読み直しと直し方を訊くとき）。",
+                "description": "capture-ledger が送った TS を、BrowserHive が評価する JS にする。呼ぶのは capture-scheduler の flow の段ごとの\ncompile_scripts と、capture-ledger（クロールを始める前の POST /api/crawls・書きかけの TS を見る\nPOST /api/capture-scripts/check・落ちたクロールの誤りの読み直しと直し方を訊くとき）。",
                 "operationId": "Compile",
                 "requestBody": {
                     "content": {
@@ -116,7 +116,7 @@
                         "items": {
                             "$ref": "#/components/schemas/Declaration"
                         },
-                        "description": "スクリプトごとの変数の宣言。型が通らなくても読める物は読む"
+                        "description": "Capture script ごとの変数の宣言。型が通らなくても読める物は読む"
                     },
                     "missingVariables": {
                         "type": "array",
@@ -200,7 +200,7 @@
                         "items": {
                             "$ref": "#/components/schemas/Declaration"
                         },
-                        "description": "スクリプトごとの変数の宣言（defineParams）。入力と同じ並び"
+                        "description": "Capture script ごとの変数の宣言（defineParams）。入力と同じ並び"
                     }
                 },
                 "required": [
@@ -213,7 +213,7 @@
             },
             "Declaration": {
                 "type": "object",
-                "description": "1 本のスクリプトの変数の宣言",
+                "description": "1 本の capture script の変数の宣言",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -354,7 +354,7 @@
             },
             "Script": {
                 "type": "object",
-                "description": "スクリプト 1 本。capture-ledger が送る形そのもの。",
+                "description": "Capture script 1 本。capture-ledger が送る形そのもの。",
                 "properties": {
                     "id": {
                         "type": "string",

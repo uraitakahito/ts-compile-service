@@ -41,7 +41,7 @@ export class CompileFailed extends __BaseException {
   typescript: string | undefined;
   diagnostics: Diagnostic[] | undefined;
   /**
-   * スクリプトごとの変数の宣言。型が通らなくても読める物は読む
+   * Capture script ごとの変数の宣言。型が通らなくても読める物は読む
    * @public
    */
   declarations: Declaration[] | undefined;

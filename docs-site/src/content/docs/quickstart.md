@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Run the image, check that it is alive, and compile one script from the command line
+description: Run the image, check that it is alive, and compile one capture script from the command line
 ---
 
 ## Run the image
@@ -22,10 +22,10 @@ with these two.
 
 On Docker, replace `container` with `docker`; the arguments are the same.
 
-## Compile one script
+## Compile one capture script
 
-`POST /compile` takes the scripts as capture-ledger stores them: id, version, phase, the
-TypeScript source, and the sha256 of that source. The hash is not decoration. A script whose hash
+`POST /compile` takes the capture scripts as capture-ledger stores them: id, version, phase, the
+TypeScript source, and the sha256 of that source. The hash is not decoration. A capture script whose hash
 does not match its source is refused (see [API](/api/)).
 
 ```sh
@@ -72,7 +72,7 @@ src='const n: number = "x"; globalThis.__bh.report({ n });'
 ```
 
 Sent the same way, this gets a **422** with the diagnostics and no JavaScript at all, not even for
-other scripts in the same request that were fine:
+other capture scripts in the same request that were fine:
 
 ```json
 {
@@ -91,7 +91,7 @@ other scripts in the same request that were fine:
 ```
 
 The flow in capture-scheduler turns this into a failed crawl level with the diagnostics as the
-reason. That is the point of the service: a broken script never reaches the page.
+reason. That is the point of the service: a broken capture script never reaches the page.
 
 ## Configuration
 

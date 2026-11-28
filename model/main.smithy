@@ -21,7 +21,7 @@ service TsCompile {
 
 /// capture-ledger が送った TS を、BrowserHive が評価する JS にする。呼ぶのは capture-scheduler の flow の段ごとの
 /// compile_scripts と、capture-ledger（クロールを始める前の POST /api/crawls・書きかけの TS を見る
-/// POST /api/scripts/check・落ちたクロールの誤りの読み直しと直し方を訊くとき）。
+/// POST /api/capture-scripts/check・落ちたクロールの誤りの読み直しと直し方を訊くとき）。
 @http(method: "POST", uri: "/compile", code: 200)
 operation Compile {
     input := {
@@ -52,7 +52,7 @@ operation Compile {
         @required
         cached: Boolean
 
-        /// スクリプトごとの変数の宣言（defineParams）。入力と同じ並び
+        /// Capture script ごとの変数の宣言（defineParams）。入力と同じ並び
         @required
         declarations: DeclarationList
     }
@@ -93,7 +93,7 @@ structure CompileFailed {
     @required
     diagnostics: DiagnosticList
 
-    /// スクリプトごとの変数の宣言。型が通らなくても読める物は読む
+    /// Capture script ごとの変数の宣言。型が通らなくても読める物は読む
     @required
     declarations: DeclarationList
 
@@ -113,7 +113,7 @@ structure SourceHashMismatch {
     id: ScriptId
 }
 
-/// スクリプト 1 本。capture-ledger が送る形そのもの。
+/// Capture script 1 本。capture-ledger が送る形そのもの。
 structure Script {
     @required
     id: ScriptId
@@ -185,7 +185,7 @@ list ValueNameList {
     member: ValueName
 }
 
-/// 1 本のスクリプトの変数の宣言
+/// 1 本の capture script の変数の宣言
 structure Declaration {
     @required
     id: ScriptId
