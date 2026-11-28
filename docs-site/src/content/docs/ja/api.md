@@ -178,7 +178,7 @@ import * as z from "zod/mini";
   const { z } = (() => {
     /* 使う名前だけを束ねた Zod */
   })();
-  // capture script の本体
+  // Capture script の本体
 }
 ```
 
