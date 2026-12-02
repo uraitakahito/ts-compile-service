@@ -3,15 +3,23 @@
 allowBuilds:
   esbuild: false
 
-# pnpm 11 の supply-chain policy (minimumReleaseAge) の例外。pnpm dedupe が書いた。
-# @smithy/core と @smithy/types は generated/ssdk が要る版で、公開からの日数が足りないぶんを名指しで通す。
-minimumReleaseAgeExclude:
-  - "@smithy/core@3.35.0"
-  - "@smithy/types@4.19.0"
-
 # audit から外す勧告。外すのは、上流が修正版を受け取れず、override でも越えられないものだけ。
 # 1 件ごとに、なぜ越えられないかと、外す条件を書く。
 auditConfig:
   # 今は無い。GHSA-fc5q-39xc-vjpf (picomatch の ReDoS) を置いていたが、
   # 勧告が 2026-11-18 に取り下げられ (withdrawn)、audit が出さなくなったので消した (CAPTURE-484)。
   ignoreGhsas: []
+
+# 公開から 72 時間 (4320 分) を過ぎた版だけを入れる。pnpm 11 の既定は 1440 (24 時間)
+# で、既定のままだと若い版を minimumReleaseAgeExclude に自動で足して install を通して
+# しまう (loose)。値を書くと minimumReleaseAgeStrict が既定で true になり、72 時間に
+# 満たない版は install が止まる。止まり方は 2 つ:
+#   - 新しく解決する時 (pnpm add・lockfile の作り直し): ERR_PNPM_NO_MATURE_MATCHING_VERSION
+#   - lockfile に若い版がある時 (CI の --frozen-lockfile を含む): ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION
+# lockfile にある版も install のたびに照らし直す (trustLockfile が既定の false のため)。
+#
+# 除外 (minimumReleaseAgeExclude) は置かない。どうしても若い版が要る時だけ、版を名指して
+# 除外に足し、なぜ・いつ外すかを書くこと (CAPTURE-517。capture-scheduler と同じ形)。
+# 前の除外 (@smithy/core@3.35.0・@smithy/types@4.19.0) は loose が足した物で、どちらも
+# 2026-09-22 の公開なので、strict の下では何も除いていなかった。消した。
+minimumReleaseAge: 4320
