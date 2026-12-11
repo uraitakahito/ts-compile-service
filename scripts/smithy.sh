@@ -22,6 +22,17 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VERSION=1.73.0
+# release の digest (https://github.com/smithy-lang/smithy/releases/tag/1.73.0 の smithy-cli-<OS-arch>.zip.sha256)。
+# VERSION を上げる時は、digest も一緒に替える。
+sha_for() {
+  case "$1" in
+    darwin-aarch64) echo daf789553a20822138bc90b913233374613e1a4515a61358241d5c5489be0be9 ;;
+    darwin-x86_64) echo eb6f7e72245ecf0e3df992314c80dde080e4215716214874a0c3b94f9813562f ;;
+    linux-aarch64) echo f69295411846274b9e8128f31ffa1d7ad02fa078047e2c4e46d5d85bcba4fc20 ;;
+    linux-x86_64) echo 9071a7db052da81ab6f4be1b4d43ea152b44b78217be0dd21d37d9ea5ec1942d ;;
+    *) return 1 ;;
+  esac
+}
 
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) DIST=darwin-aarch64 ;;
@@ -38,6 +49,7 @@ ng() {
   echo "NG: $*" >&2
   exit 1
 }
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
 # つなぎの一時の失敗 (時間切れ・429・5xx・つなぐ前の断り) は、少し待って送り直す。404 などの書き違いは早く落とす
 # (--retry-all-errors は使わない)。-f で、HTTP の誤り (429 の頁など) を zip として書かずに落とす。
@@ -74,7 +86,8 @@ fetch_smithy_cli() {
     [ "$code" != 401 ] || hint="。token が断られた。step の GITHUB_TOKEN を見る"
     ng "Smithy の $VERSION の release を GitHub の API で読めない (api.github.com が答えた code: ${code:-無し}${hint})"
   fi
-  asset=$(jq -r --arg name "smithy-cli-$DIST.zip" '[.assets[] | select(.name == $name) | .url] | if length == 1 then .[0] else "" end' "$release")
+  asset=$(jq -r --arg name "smithy-cli-$DIST.zip" '[.assets[] | select(.name == $name) | .url] | if length == 1 then .[0] else "" end' "$release") ||
+    ng "Smithy の $VERSION の release の答えを jq で読めない (jq が無いか、api.github.com の答えが JSON でない)"
   # token を渡すのは GitHub の API の asset だけ (API の答えが思わぬ URL を返しても、そこへは送らない)。
   case "$asset" in
     https://api.github.com/repos/smithy-lang/smithy/releases/assets/*) ;;
@@ -84,15 +97,26 @@ fetch_smithy_cli() {
   rm -f "$auth"
 }
 
-CLI="$ROOT/.smithy-cli/$VERSION/smithy-cli-$DIST/bin/smithy"
-if [ ! -x "$CLI" ]; then
+# .smithy-cli/ (手元と、CI の actions/cache) には、取った zip を残す。毎回 zip の digest を見てから、zip から開き直す
+# (開いた物を cache から戻してそのまま使うと、digest を見ないまま走らせることになるため。ほかの repo の gen.sh と同じ形。t-24ys)。
+want=$(sha_for "$DIST") || ng "Smithy CLI の digest を固めていない機械: $DIST"
+cache="$ROOT/.smithy-cli/$VERSION"
+zip="$cache/smithy-cli-$DIST.zip"
+CLI="$cache/smithy-cli-$DIST/bin/smithy"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+if [ ! -f "$zip" ] || [ "$(sha256 "$zip")" != "$want" ]; then
   echo "Smithy CLI $VERSION ($DIST) を落とす → .smithy-cli/" >&2
-  mkdir -p "$ROOT/.smithy-cli/$VERSION"
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
   fetch_smithy_cli "$work/smithy-cli.zip"
-  unzip -q "$work/smithy-cli.zip" -d "$ROOT/.smithy-cli/$VERSION"
+  got=$(sha256 "$work/smithy-cli.zip")
+  [ "$got" = "$want" ] || ng "Smithy CLI の zip の digest が違う (${got}。$want のはず)"
+  rm -rf "$cache"
+  mkdir -p "$cache"
+  mv "$work/smithy-cli.zip" "$zip"
 fi
+rm -rf "$cache/smithy-cli-$DIST"
+unzip -q "$zip" -d "$cache"
+[ -x "$CLI" ] || ng "Smithy CLI の zip に bin/smithy が無い"
 
 cd "$ROOT"
 case "${1:-build}" in
