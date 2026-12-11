@@ -31,6 +31,17 @@ CI は `smithy:check`（生成し直して `git diff --exit-code -- generated`�
 Smithy CLI は `scripts/smithy.sh` が OS ごとの zip（JRE 同梱）を `.smithy-cli/` に落とします。Maven や
 Gradle の project ではありません。
 
+ただし生成器の jar は、CLI が Maven の置き場から取ります。取り先は `smithy-build.json` の
+`maven.repositories` の並びの順で、1 番目が Google の Maven Central のミラー（Maven Central のような 429
+を返しません）、2 番目が Maven Central です（ミラーにまだ写っていない物を取ります）。`smithy-lock.json`
+が jar をみな sha1 で固めています。`scripts/smithy.sh` は、生成器を動かす前に jar だけを解き、jar ごとに
+sha1 を計算して照らすので、違う jar を返す置き場があれば build は止まります。依存か取り先を替えたら、
+`pnpm run smithy:lock` で lock を作り直して commit します。
+
+ミラーが 404・誤りの code を返すか、繋がらない時は、CLI は Maven Central へ進みます。ミラーが繋がったまま
+答えない時は進みません（使っている版の Smithy は、Maven の Resolver の長い既定の時間切れまで待ちます）。
+CI では `check` の job の 10 分の上限で落ちるので、Maven Central の 429 と同じく流し直します（t-24ys）。
+
 ### model を変える
 
 1. `model/main.smithy` を直す。`pnpm run smithy:format` が整形する（整形されていない model は build が
