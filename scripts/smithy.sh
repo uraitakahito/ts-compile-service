@@ -138,7 +138,7 @@ verify_jars() {
     ng "Maven の jar を解けない (上は smithy lock の出力)"
   }
   [ "$(jq -S .artifacts "$tmp/smithy-lock.json")" = "$(jq -S .artifacts smithy-lock.json)" ] ||
-    ng "解いた jar が smithy-lock.json と違う (設定を替えたなら pnpm run smithy:lock で作り直す)"
+    ng "解いた jar が smithy-lock.json と違う (設定を替えたなら pnpm run smithy:lock で作り直す。替えていないなら、取り先が lock と違う .sha1 を返したおそれがあるので、作り直す前に取り先を確かめる)"
   while read -r coord want_sha; do
     IFS=: read -r g a v <<<"$coord"
     jar="$m2/${g//.//}/$a/$v/$a-$v.jar"
