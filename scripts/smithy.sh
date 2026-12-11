@@ -63,7 +63,7 @@ CURL_RETRY=(--retry 5 --retry-connrefused --retry-delay 5 --connect-timeout 20)
 # 送らない)。命令の行に書かず、$work (終わりに消す) の中の file から -H @ で渡す (ps にも log にも出さない)。API が返す
 # asset の転送先 (置き場の host) へは、host が替わるので curl が Authorization を送らない (--location-trusted は使わない)。
 # token が無い時 (手元) は、認証なしで取る。API が断った時は、認証なしへ戻さずに落とす (黙って戻すと、CI の token の
-# 道が壊れても気づかない)。API の答えは jq で読む (CI の runner には在る。手元の道は jq が要らない)。
+# 道が壊れても気づかない)。API の答えは jq で読む (CI の runner には在る。zip を取る手元の道は jq が要らないが、build の前の照らし (verify_jars) は要る)。
 # zip を取り損ねた時は、最後に答えた host と状態の code を出す (429 を返したのが github.com・api.github.com か、転送先の
 # 置き場か、を次に見分けるため。転送先の URL は署名の query を持つので、全体は出さない。%{urle.host} は curl 8.1 から)。
 curl_zip() {
@@ -118,6 +118,39 @@ rm -rf "$cache/smithy-cli-$DIST"
 unzip -q "$zip" -d "$cache"
 [ -x "$CLI" ] || ng "Smithy CLI の zip に bin/smithy が無い"
 
+# Maven の jar（生成器とその依存）を、生成器が動く前に lock の sha1 で照らす（t-24ys）。
+# 取り先は smithy-build.json の maven.repositories の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven
+# Central）。CLI は置き場から写した <jar>.sha1 の字を lock と比べるだけで、jar を計算し直さない。置き場が「違う jar と、lock
+# どおりの .sha1」を返すと通ってしまうので、ここで jar から計算して比べる。
+# 1. 解くだけ: 設定と lock の写しを一時の folder に置き、そこで `smithy lock` を流す。jar を Maven の控え
+#    (${SMITHY_MAVEN_CACHE:-~/.m2/repository}。CLI と同じ所) に取るだけで、生成器は動かさない。書き出された lock の
+#    artifacts が repo の lock と同じことも見る (違う版を拾っていれば止める)。
+# 2. 照らす: lock の artifacts を 1 つずつ、控えの jar の sha1 を計算して比べる。違えば止め、build を流さない。
+# 後の build は同じ控えの jar を使うので、照らした jar だけが動く。jq が要る (CI の runner には在る)。
+sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; else shasum -a 1 "$1" | cut -d' ' -f1; fi; }
+verify_jars() {
+  local m2=${SMITHY_MAVEN_CACHE:-$HOME/.m2/repository} tmp="$work/resolve" coord want_sha g a v jar got n=0
+  command -v jq >/dev/null || ng "jq が無い (Maven の jar を lock の sha1 で照らすのに要る)"
+  mkdir -p "$tmp/model"
+  cp smithy-build.json smithy-lock.json "$tmp/"
+  (cd "$tmp" && "$CLI" lock >"$work/resolve.log" 2>&1) || {
+    cat "$work/resolve.log" >&2
+    ng "Maven の jar を解けない (上は smithy lock の出力)"
+  }
+  [ "$(jq -S .artifacts "$tmp/smithy-lock.json")" = "$(jq -S .artifacts smithy-lock.json)" ] ||
+    ng "解いた jar が smithy-lock.json と違う (設定を替えたなら pnpm run smithy:lock で作り直す。替えていないなら、取り先が lock と違う .sha1 を返したおそれがあるので、作り直す前に取り先を確かめる)"
+  while read -r coord want_sha; do
+    IFS=: read -r g a v <<<"$coord"
+    jar="$m2/${g//.//}/$a/$v/$a-$v.jar"
+    [ -f "$jar" ] || ng "$coord の jar が Maven の控えに無い ($jar)"
+    got=$(sha1 "$jar")
+    [ "$got" = "$want_sha" ] || ng "$coord の jar の sha1 が違う (${got}。$want_sha のはず。控えの jar を消して取り直す前に、取り先を確かめる)"
+    n=$((n + 1))
+  done < <(jq -r '.artifacts | to_entries[] | "\(.key) \(.value.sha1)"' smithy-lock.json)
+  [ "$n" -gt 0 ] || ng "smithy-lock.json に artifacts が無い"
+  echo "Maven の jar ${n} 個を smithy-lock.json の sha1 で照らした" >&2
+}
+
 cd "$ROOT"
 case "${1:-build}" in
   format)
@@ -127,6 +160,7 @@ case "${1:-build}" in
     "$CLI" lock
     ;;
   build)
+    verify_jars
     "$CLI" format --check model/
     "$CLI" build --quiet
     rm -rf generated/ssdk generated/client

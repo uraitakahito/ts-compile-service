@@ -34,6 +34,19 @@ generator, and CI runs `smithy:check`, which regenerates and then runs
 The Smithy CLI is downloaded by `scripts/smithy.sh` as the zip for your OS, with its own JRE,
 into `.smithy-cli/`. This is not a Maven or Gradle project.
 
+The CLI still fetches the generator jars from Maven repositories, in the order listed in
+`maven.repositories` of `smithy-build.json`: Google's mirror of Maven Central first, which does not
+answer with 429 the way Maven Central does, then Maven Central itself for anything the mirror has
+not copied yet. `smithy-lock.json` pins every jar by sha1. Before the build runs any generator,
+`scripts/smithy.sh` resolves the jars on their own and checks each one by computing its sha1, so a
+repository that serves a different jar stops the build. After changing the dependencies or the
+repositories, run `pnpm run smithy:lock` and commit the new lock file.
+
+The CLI moves on to Maven Central when the mirror answers 404, an error status or refuses the
+connection, but not when the mirror accepts the connection and never answers: the Smithy version
+in use waits for the Maven resolver's long default timeout. In CI the `check` job's 10-minute
+limit ends such a run; rerun it, as with a 429 from Maven Central (t-24ys).
+
 ### Changing the model
 
 1. Edit `model/main.smithy`. `pnpm run smithy:format` normalises it; the build refuses an

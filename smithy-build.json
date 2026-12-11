@@ -8,6 +8,13 @@
       "software.amazon.smithy:smithy-openapi:1.73.0",
       "software.amazon.smithy.typescript:smithy-typescript-codegen:0.53.0",
       "software.amazon.smithy.typescript:smithy-aws-typescript-codegen:0.53.0"
+    ],
+    "repositories": [
+      {
+        "id": "google-mirror",
+        "url": "https://maven-central.storage-download.googleapis.com/maven2"
+      },
+      { "id": "central", "url": "https://repo.maven.apache.org/maven2" }
     ]
   },
   "plugins": {
