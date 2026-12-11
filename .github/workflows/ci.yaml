@@ -39,7 +39,11 @@ jobs:
           key: smithy-cli-${{ hashFiles('scripts/smithy.sh') }}
 
       - run: pnpm run audit
+      # Smithy CLI の zip を、認証を付けて releases API から取らせる (scripts/smithy.sh の fetch_smithy_cli。認証の無い取りは
+      # 混むと 429 で断られる。t-24ys・台帳 #1322)。token はこの段にだけ渡す (job 全体には付けない)。
       - run: pnpm run smithy:check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm run host-types:check
       - run: pnpm run typecheck
       - run: pnpm run lint
