@@ -7,7 +7,12 @@
     "@expressive-code/core > postcss-nested: core 0.44.2 が ^6.0.1 を要求する。6 系が連れてくる",
     "postcss-selector-parser 6 は GHSA-rj75-hqrm-r3gf（moderate、修正版は 7.1.6）の対象で、6 系に修正版は無い。",
     "7 に上げても、docs の build の出力（CSS と HTML）は変わらなかった。",
-    "外す条件: @expressive-code/core が、postcss-nested を 7 以上で要求する版を出したとき。"
+    "外す条件: @expressive-code/core が、postcss-nested を 7 以上で要求する版を出したとき。",
+    "",
+    "overrides: css-what: css-select 6.0.0 と svgo 4.1.0（今の最新）が ^7.0.0 を要求する。7 系は",
+    "GHSA-4x64-245j-54h4・GHSA-2xp8-p559-r942・GHSA-9j36-46c5-8qff（moderate、修正版は 8.1.0）の対象で、7 系に修正版は無い。",
+    "8.1.0 に上げても、docs の build の出力は変わらなかった（t-24ys。capture-workbench #178 と同じ扱い）。",
+    "外す条件: svgo が css-what を 8.1 以上で要求する版を出したとき（overrides を外して npm ls css-what に 8.1.0 未満が出ないとき）。"
   ],
   "name": "ts-compile-service-docs-site",
   "type": "module",
@@ -26,6 +31,7 @@
     "satteri": "^0.9.5"
   },
   "overrides": {
+    "css-what": "^8.1.0",
     "@expressive-code/core": {
       "postcss-nested": "^7.0.2"
     }
