@@ -52,7 +52,7 @@ ng() {
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
 # つなぎの一時の失敗 (時間切れ・429・5xx・つなぐ前の断り) は、少し待って送り直す。404 などの書き違いは早く落とす
-# (--retry-all-errors は使わない)。-f で、HTTP の誤り (429 の頁など) を zip として書かずに落とす。
+# (--retry-all-errors は使わない)。-f で、HTTP の誤り (429 のページなど) を zip として書かずに落とす。
 CURL_RETRY=(--retry 5 --retry-connrefused --retry-delay 5 --connect-timeout 20)
 
 # zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る (t-24ys。台帳 #1322)。
