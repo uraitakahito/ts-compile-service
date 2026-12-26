@@ -3,7 +3,8 @@ name: ci
 # `pnpm run check` と同じ顔ぶれを、同じ並びで、1 つずつ (どれが落ちたかを GitHub の UI で読めるように)。
 #
 # smithy:check は Smithy CLI (JRE 同梱・約 90 MB) を .smithy-cli/ に落とす。actions/cache で版ごとに持つ。
-# host-types:check は raw.githubusercontent.com へ出る。落ちたら、pin か写しのどちらかがずれている。
+# host-types:check は raw.githubusercontent.com へ出る。落ちたら、pin か写しのどちらかがずれている
+# (一時の 5xx は script が 4 回まで取り直す。4 回とも 5xx・429 なら GitHub の障害)。
 
 on:
   push:
