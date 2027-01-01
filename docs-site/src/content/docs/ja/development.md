@@ -39,7 +39,7 @@ sha1 を計算して照らすので、違う jar を返す置き場があれば 
 `pnpm run smithy:lock` で lock を作り直して commit します。
 
 ミラーが 404・誤りの code を返すか、繋がらない時は、CLI は Maven Central へ進みます。ミラーが繋がったまま
-答えない時は進みません（使っている版の Smithy は、Maven の Resolver の長い既定の時間切れまで待ちます）。
+答えない時は進みません（使っているバージョンの Smithy は、Maven の Resolver の長い既定の時間切れまで待ちます）。
 CI では `check` の job の 10 分の上限で落ちるので、Maven Central の 429 と同じく流し直します（t-24ys）。
 
 ### model を変える
@@ -66,20 +66,20 @@ capture-scripts の `types/host.d.ts` の**写し**で、どの tag から写し
    `src/vendor/read-params.ts`）を 1 バイトも替えずに写す。`pnpm run host-types:check` が tag の raw と比べる。
 2. `pnpm test`。型が変わったなら、`test/fixtures/` の TS と `test/compile.test.ts` の期待（固定した
    sha256・診断の並び）を新しい型に合わせ、新しい型を使う fixture と試験を足す。古い写しで赤くなる
-   試験にすると、写しがどの版かも試験が言う。
+   試験にすると、写しがどのバージョンかも試験が言う。
 3. Capture scripts が受け皿を呼ぶ形が変わったなら、`.github/workflows/ci.yaml` の image の job が送る
    capture script も直す。
-4. docs の例を、出す版にそろえる。`hostTypes` の値（[API](/api/) と[クイックスタート](/quickstart/)）、
+4. docs の例を、出すバージョンにそろえる。`hostTypes` の値（[API](/api/) と[クイックスタート](/quickstart/)）、
    image の tag（クイックスタートの `container run` と compose の例。これから打つ tag）、受け皿を
    呼ぶ例（クイックスタートの `src=`）。
 
 ## Zod と esbuild
 
 Capture scripts の `import` を `src/zod-bundle.ts` が束ねます（形は [API](/api/#zod-を読む)）。どちらも runtime の依存で、
-版を固定しています。上げると Zod を読む capture scripts の JavaScript が変わるので、手順があります。
+バージョンを固定しています。上げると Zod を読む capture scripts の JavaScript が変わるので、手順があります。
 
 1. Zod は capture-scripts を先に上げて tag を打ち、`capture-scripts.pin` をその tag にする。
-   `host-types:check` が向こうの dev の依存と版を照らす
+   `host-types:check` が向こうの dev の依存とバージョンを照らす
 2. `pnpm test`。`test/zod.test.ts` の固定した sha256 が赤くなる。それが狙いで、JavaScript が変わったことを知ってから
    値を直す
 3. 大きさの窓の試験と、`node:vm` で `new Function` を数える試験が緑のままかを見る。Zod の JIT の入り方が変わると、
@@ -94,7 +94,7 @@ Capture scripts の `import` を `src/zod-bundle.ts` が束ねます（形は [A
 ある物、`enum` のある物）で試し、`test/server.test.ts` は生成した server を port 0 に起こして HTTP で
 話します。compiler は回数を数える偽物に差してあるので、制約の違反が本体に届かないことを言えます。
 `test/service.test.ts` は操作を直に、自分の cache で呼び、cache に当たったときの答えを固定します。使い回すのは
-JavaScript だけで、名前・版・`phase`・`options` は要求の物です。
+JavaScript だけで、名前・バージョン・`phase`・`options` は要求の物です。
 
 `test/params.test.ts` は `defineParams` の宣言と渡した名前の照合を見ます。いちばん効くのは順の試験で、同じ TS を
 「渡す → 渡さない → 渡す」の順で頼み、200・422・200 と `cached` を見ます。

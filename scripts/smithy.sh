@@ -124,7 +124,7 @@ unzip -q "$zip" -d "$cache"
 # どおりの .sha1」を返すと通ってしまうので、ここで jar から計算して比べる。
 # 1. 解くだけ: 設定と lock の写しを一時の folder に置き、そこで `smithy lock` を流す。jar を Maven の控え
 #    (${SMITHY_MAVEN_CACHE:-~/.m2/repository}。CLI と同じ所) に取るだけで、生成器は動かさない。書き出された lock の
-#    artifacts が repo の lock と同じことも見る (違う版を拾っていれば止める)。
+#    artifacts が repo の lock と同じことも見る (違うバージョンを拾っていれば止める)。
 # 2. 照らす: lock の artifacts を 1 つずつ、控えの jar の sha1 を計算して比べる。違えば止め、build を流さない。
 # 後の build は同じ控えの jar を使うので、照らした jar だけが動く。jq が要る (CI の runner には在る)。
 sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; else shasum -a 1 "$1" | cut -d' ' -f1; fi; }

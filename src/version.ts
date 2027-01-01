@@ -13,7 +13,7 @@ export const TS_VERSION: string = ts.version;
  */
 export const HOST_TYPES: string = readFileSync(pinPath(), "utf8").trim();
 
-/** JS に束ねる Zod の版。束の先頭のコメントに残る。capture-scripts の dev の依存と揃える (`host-types:check`)。 */
+/** JS に束ねる Zod のバージョン。束の先頭のコメントに残る。capture-scripts の dev の依存と揃える (`host-types:check`)。 */
 export const ZOD_VERSION: string = (
   JSON.parse(readFileSync(join(repoRoot(), "node_modules", "zod", "package.json"), "utf8")) as {
     version: string;

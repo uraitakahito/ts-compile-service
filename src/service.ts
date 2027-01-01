@@ -12,8 +12,8 @@ import { preloadProblems } from "./zod-bundle.js";
 export interface ServiceDeps {
   compile: (scripts: readonly { id: string; source: string }[]) => Compiled;
   /**
-   * 値は JS の並び（要求の並びと同じ順）。id・版・phase・options は持たない —— それは同じ TS でも
-   * 要求ごとに違いうる（名前を変えた撮り直し、phase だけを変えた撮り直し、options だけ違う版）。
+   * 値は JS の並び（要求の並びと同じ順）。id・バージョン・phase・options は持たない —— それは同じ TS でも
+   * 要求ごとに違いうる（名前を変えた撮り直し、phase だけを変えた撮り直し、options だけ違うバージョン）。
    */
   cache: BoundedCache<readonly string[]>;
   typescript: string;
@@ -87,7 +87,7 @@ export const createService = ({
     // 鍵は TS の sha256 の並び。同じスクリプトは段ごとに来るので、2 段目からはここで返る
     const key = scripts.map((s) => s.sha256).join("+");
 
-    // **使い回すのは JS だけ。** id・版・phase・options は、いつもいまの要求から付ける。出てくる JS は
+    // **使い回すのは JS だけ。** id・バージョン・phase・options は、いつもいまの要求から付ける。出てくる JS は
     // source だけで決まり、ファイル名にしている id には依らない。答えごと覚えると、同じ TS を別の名前や
     // 別の phase で頼んだ要求に、前の要求の物が返る（phase だけ違えば、違う phase で黙って走る）
     const answer = (js: readonly string[], cached: boolean): CompileOutput => ({

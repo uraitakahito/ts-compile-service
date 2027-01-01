@@ -38,7 +38,7 @@ TypeScript compiler を `strict` で走らせるので、型の誤りは診断�
 取り込む代わりに段を落とします。
 
 compiler を独自のコンテナに置くことで、部品の結合も緩くなります。Windmill の worker に `typescript` は
-要らず、compiler の版と受け皿の型の定義は 1 か所に固定され、flow から呼ばれても、試験から呼ばれても、
+要らず、compiler のバージョンと受け皿の型の定義は 1 か所に固定され、flow から呼ばれても、試験から呼ばれても、
 `curl` で叩いても、同じ image が同じ答えを返します。
 
 ## 手で書いている物

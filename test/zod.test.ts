@@ -95,7 +95,7 @@ describe("組み上げた JS がページの中でどう動くか", () => {
     expect(() => page().run(js)).toThrow(/undeclared is not defined/);
   });
 
-  it("記録に Zod の版が残り、import も export も残らない", () => {
+  it("記録に Zod のバージョンが残り、import も export も残らない", () => {
     const js = jsOf(PARSES);
     expect(js).toContain("// zod 4.6.7 (MIT)\n");
     expect(js).not.toMatch(/^import /m);
@@ -175,7 +175,7 @@ describe("JS の大きさとバイト列", () => {
   });
 
   it("同じ TS からは同じバイト列が出る (前の測定で固定した sha256)", () => {
-    // capture-ledger は段ごとの JS が同じかを sha256 で見る (mergeCompiled)。Zod か esbuild の版を上げると
+    // capture-ledger は段ごとの JS が同じかを sha256 で見る (mergeCompiled)。Zod か esbuild のバージョンを上げると
     // ここが赤くなる。それが狙いで、JS が変わったことを知ってから値を直す
     expect(sha256(jsOf(fixture("with-zod.ts"), "with-zod"))).toBe(
       "50d63075911c37d55133d082ed030b4a90f3e444cc3a3e8554d218093639562b",

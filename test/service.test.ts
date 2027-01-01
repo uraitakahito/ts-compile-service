@@ -42,8 +42,8 @@ describe("cache に当たっても、答えはいまの要求の物", () => {
     });
   });
 
-  it("同じ TS で options だけ違う版は、その版と options で返る", async () => {
-    // capture-ledger の `scripts add --options` が作る形: 中身は同じで、版と渡す値だけが違う
+  it("同じ TS で options だけ違うバージョンは、そのバージョンと options で返る", async () => {
+    // capture-ledger の `scripts add --options` が作る形: 中身は同じで、バージョンと渡す値だけが違う
     const service = fresh();
     await service.Compile(
       { variableNames: [], scripts: [script("autoscroll", "behavior", SOURCE)] },

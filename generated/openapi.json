@@ -66,7 +66,7 @@
         },
         "/healthz": {
             "get": {
-                "description": "起きているか。何で変換するか（typescript の版と、写した受け皿の型の tag）。",
+                "description": "起きているか。何で変換するか（typescript のバージョンと、写した受け皿の型の tag）。",
                 "operationId": "GetHealth",
                 "responses": {
                     "200": {
@@ -176,7 +176,7 @@
                 "properties": {
                     "typescript": {
                         "type": "string",
-                        "description": "何で変換したか（typescript の版）"
+                        "description": "何で変換したか（typescript のバージョン）"
                     },
                     "hostTypes": {
                         "type": "string",
