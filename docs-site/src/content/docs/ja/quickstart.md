@@ -15,7 +15,7 @@ curl -s http://127.0.0.1:8080/healthz
 # {"ok":true,"typescript":"6.0.3","hostTypes":"v0.14.4"}
 ```
 
-`typescript` は image に焼き込まれた compiler の版、`hostTypes` は image が持つ `types/host.d.ts` が
+`typescript` は image に焼き込まれた compiler のバージョン、`hostTypes` は image が持つ `types/host.d.ts` が
 capture-scripts のどの tag の物か。`/compile` の答えはどれもこの 2 つで作られます。
 
 Docker なら `container` を `docker` に読み替えるだけで、引数は同じです。

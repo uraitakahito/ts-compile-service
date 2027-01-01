@@ -38,7 +38,7 @@ describe("compile", () => {
   });
 
   it("同じ TS からは同じバイト列が出る (前の測定で固定した sha256)", () => {
-    // typescript の版か compilerOptions を変えると、ここが最初に赤くなる。それが狙い ——
+    // typescript のバージョンか compilerOptions を変えると、ここが最初に赤くなる。それが狙い ——
     // WACZ に残る JS の hash が黙って変わらないように
     expect(sha256(js("good.ts"))).toBe(
       "2d6bcc4cc113656e2cd977b758c0fc60c64844f5af24111bd88173c0998cd5a1",
@@ -47,7 +47,7 @@ describe("compile", () => {
 
   it("defineParams と受け皿の secrets を読む TS が通り、undefined を見ない読み方と __bh.vars は型で捕まる", () => {
     // capture-scripts v0.11.0 の host.d.ts から。古い写しだと defineParams が無い (TS2304) ので、
-    // この試験は写しがどの版かも言う
+    // この試験は写しがどのバージョンかも言う
     const out = js("with-values.ts");
     expect(out).toContain("globalThis.__bh.vars");
     expect(out).not.toContain("defineParams(");
@@ -64,7 +64,7 @@ describe("compile", () => {
 
   it("受け皿の log を使う TS が通り、id を渡す古い report は型で捕まる", () => {
     // capture-scripts v0.7.0 の host.d.ts から。古い写し (report(id, data) で log が無い) だと
-    // log が TS2339 になり、2 引数の report が通るので、この試験は写しがどの版かも言う
+    // log が TS2339 になり、2 引数の report が通るので、この試験は写しがどのバージョンかも言う
     const out = js("with-log.ts");
     for (const level of ["debug", "info", "warn", "error"]) {
       expect(out).toContain(`globalThis.__bh.log.${level}(`);

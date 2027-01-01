@@ -35,7 +35,7 @@ operation Compile {
     }
 
     output := {
-        /// 何で変換したか（typescript の版）
+        /// 何で変換したか（typescript のバージョン）
         @required
         typescript: String
 
@@ -63,7 +63,7 @@ operation Compile {
     ]
 }
 
-/// 起きているか。何で変換するか（typescript の版と、写した受け皿の型の tag）。
+/// 起きているか。何で変換するか（typescript のバージョンと、写した受け皿の型の tag）。
 @readonly
 @http(method: "GET", uri: "/healthz", code: 200)
 operation GetHealth {

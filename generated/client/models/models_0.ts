@@ -137,7 +137,7 @@ export interface CompileInput {
  */
 export interface CompileOutput {
   /**
-   * 何で変換したか（typescript の版）
+   * 何で変換したか（typescript のバージョン）
    * @public
    */
   typescript: string | undefined;

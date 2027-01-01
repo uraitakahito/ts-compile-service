@@ -85,7 +85,7 @@ runtime の衝突になるのと同じです。[Zod を読む](#zod-を読む) c
 }
 ```
 
-`typescript` は出力を作った compiler の版。`hostTypes` は何に向けて compile したか（受け皿の型の
+`typescript` は出力を作った compiler のバージョン。`hostTypes` は何に向けて compile したか（受け皿の型の
 capture-scripts の tag。`/healthz` が名乗るのと同じ値）で、報告に両方を載せるのにサービスへ訊き直さずに
 済む。`cached` は、同じ source の hash の並びを最近 compile していて、JavaScript が memory から出たとき `true`。
 使い回すのは JavaScript だけで、同じ source を別の名前・別の `phase`・別の `options` で送れば、それが返る。
@@ -168,7 +168,7 @@ import { z } from "zod";
 import * as z from "zod/mini";
 ```
 
-型は本物の Zod から付きます。版は capture-scripts と同じで、`host-types:check` が見ています。JavaScript には
+型は本物の Zod から付きます。バージョンは capture-scripts と同じで、`host-types:check` が見ています。JavaScript には
 `import` を書けないので（BrowserHive は classic script として評価します）、emit の後に次の形へ組み上げます。
 
 ```js
@@ -187,7 +187,7 @@ import * as z from "zod/mini";
 - **`jitless` で束ねます。** 立てないと Zod は速い検査を `new Function` で作ろうとし、`script-src` が eval を
   禁じるページでは投げるうえ、相手のサイトへ違反の報告が飛びます
 - **block で包みます。** 関数で包むと capture script の最後の式が完了値でなくなり、BrowserHive が終わりを待てません
-- **`import` の無い capture scripts は今までと同じバイト列です。** Zod の版か esbuild の版を上げると、Zod を読む capture scripts の
+- **`import` の無い capture scripts は今までと同じバイト列です。** Zod のバージョンか esbuild のバージョンを上げると、Zod を読む capture scripts の
   JavaScript は変わります
 
 `import` の前のコメントは JavaScript に残りません。

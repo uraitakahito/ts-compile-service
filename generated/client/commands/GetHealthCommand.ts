@@ -23,7 +23,7 @@ export interface GetHealthCommandInput {}
 export interface GetHealthCommandOutput extends GetHealthOutput, __MetadataBearer {}
 
 /**
- * 起きているか。何で変換するか（typescript の版と、写した受け皿の型の tag）。
+ * 起きているか。何で変換するか（typescript のバージョンと、写した受け皿の型の tag）。
  * @example
  * Use a bare-bones client and the command you need to make an API call.
  * ```javascript
