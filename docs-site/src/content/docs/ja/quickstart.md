@@ -9,7 +9,7 @@ image は GitHub Container Registry に `linux/arm64` で公開されていて�
 
 ```sh
 container run -d --name ts-compile -p 127.0.0.1:8080:8080 \
-  ghcr.io/uraitakahito/ts-compile-service:v0.6.6
+  ghcr.io/uraitakahito/ts-compile-service:v0.6.7
 
 curl -s http://127.0.0.1:8080/healthz
 # {"ok":true,"typescript":"6.0.3","hostTypes":"v0.14.4"}
@@ -109,7 +109,7 @@ Windmill の worker だけで、名前で届きます。
 # docker-compose.yml (capture-scheduler)
 services:
   ts-compile:
-    image: ghcr.io/uraitakahito/ts-compile-service:v0.6.6
+    image: ghcr.io/uraitakahito/ts-compile-service:v0.6.7
     environment:
       - PORT=8080
       - HOST=0.0.0.0
